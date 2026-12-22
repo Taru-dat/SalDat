@@ -29,6 +29,7 @@ if "Category" not in columns:
 if "Info" not in columns:
     cursor.execute("ALTER TABLE Entries ADD COLUMN Info TEXT NOT NULL DEFAULT ''")
 connection.commit()
+
 #The Form
 
 window = tk.Tk()
@@ -56,14 +57,14 @@ category_dropdown.pack()
 
 # Info
 tk.Label(window, text="Info").pack()
-info_entry = tk.Entry(window)
+info_entry = tk.Text(window, width=30, height=5)
 info_entry.pack()
 
 def submit_entry():
     start_date = start_date_entry.get().strip()
     end_date = end_date_entry.get().strip() or start_date
     category = category_dropdown.get()
-    info = info_entry.get()
+    info = info_entry.get("1.0", "end-1c")
 
     if not start_date:
         messagebox.showerror("Missing date", "Enter a start date.")
