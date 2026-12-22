@@ -10,7 +10,7 @@ from pathlib import Path
 from tkinter import filedialog, messagebox, ttk
 
 
-APP_DIRECTORY = Path(__file__).resolve().parent
+APP_DIRECTORY = Path(__file__).resolve().parent.parent
 DATA_DIRECTORY = APP_DIRECTORY / "data"
 DATABASE_PATH = DATA_DIRECTORY / "records.db"
 REQUIRED_COLUMNS = {"ID", "Start_Date", "End_Date", "Category", "Info"}

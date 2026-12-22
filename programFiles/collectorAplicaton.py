@@ -1,16 +1,17 @@
 import sqlite3
 import tkinter as tk
+from contextlib import closing
 from pathlib import Path
 from tkinter import messagebox, ttk
 
 
-DATABASE_PATH = Path(__file__).resolve().parent / "data" / "records.db"
+DATABASE_PATH = Path(__file__).resolve().parent.parent / "data" / "records.db"
 
 
 def prepare_database():
     """Create the entries table and add older missing fields if needed."""
     DATABASE_PATH.parent.mkdir(parents=True, exist_ok=True)
-    with sqlite3.connect(DATABASE_PATH) as connection:
+    with closing(sqlite3.connect(DATABASE_PATH)) as connection:
         connection.execute("""
             CREATE TABLE IF NOT EXISTS Entries (
                 ID INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -32,11 +33,12 @@ def prepare_database():
             )
         if "Info" not in columns:
             connection.execute("ALTER TABLE Entries ADD COLUMN Info TEXT NOT NULL DEFAULT ''")
+        connection.commit()
 
 
 def get_entry(entry_id):
     """Return one entry's saved fields, or None if it no longer exists."""
-    with sqlite3.connect(DATABASE_PATH) as connection:
+    with closing(sqlite3.connect(DATABASE_PATH)) as connection:
         return connection.execute(
             "SELECT Start_Date, End_Date, Category, Info FROM Entries WHERE ID = ?",
             (entry_id,),
@@ -45,7 +47,7 @@ def get_entry(entry_id):
 
 def save_entry(start_date, end_date, category, info, entry_id=None):
     """Insert a new entry or update the entry with the given ID."""
-    with sqlite3.connect(DATABASE_PATH) as connection:
+    with closing(sqlite3.connect(DATABASE_PATH)) as connection:
         if entry_id is None:
             connection.execute(
                 "INSERT INTO Entries (Start_Date, End_Date, Category, Info) "
@@ -60,6 +62,7 @@ def save_entry(start_date, end_date, category, info, entry_id=None):
             )
             if result.rowcount == 0:
                 raise ValueError("This entry no longer exists.")
+        connection.commit()
 
 
 def build_entry_form(window, entry_id=None, on_saved=None):

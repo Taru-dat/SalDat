@@ -1,13 +1,14 @@
 import sqlite3
 import tkinter as tk
 from collections import Counter
+from contextlib import closing
 from pathlib import Path
 from tkinter import messagebox, ttk
 
-from collectorAplicaton import open_entry_form
+from programFiles.collectorAplicaton import open_entry_form
 
 
-DATABASE_PATH = Path(__file__).resolve().parent / "data" / "records.db"
+DATABASE_PATH = Path(__file__).resolve().parent.parent / "data" / "records.db"
 CATEGORY_COLORS = {
 	"Event": "#D956BC",
 	"Medical": "#FF7171",
@@ -19,7 +20,7 @@ def load_entries():
 	"""Read all entries from the database without changing it."""
 	# Open the database in read-only mode so this display cannot change its data.
 	database_uri = DATABASE_PATH.as_uri() + "?mode=ro"
-	with sqlite3.connect(database_uri, uri=True) as connection:
+	with closing(sqlite3.connect(database_uri, uri=True)) as connection:
 		connection.row_factory = sqlite3.Row
 		return connection.execute(
 			"SELECT ID, Start_Date, End_Date, Category, Info FROM Entries "
@@ -29,10 +30,11 @@ def load_entries():
 
 def delete_entry(entry_id):
 	"""Remove one entry from the database by its ID."""
-	with sqlite3.connect(DATABASE_PATH) as connection:
+	with closing(sqlite3.connect(DATABASE_PATH)) as connection:
 		result = connection.execute("DELETE FROM Entries WHERE ID = ?", (entry_id,))
 		if result.rowcount == 0:
 			raise ValueError("This entry no longer exists.")
+		connection.commit()
 
 
 def build_dashboard(parent):

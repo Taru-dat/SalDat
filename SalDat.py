@@ -4,11 +4,12 @@ import tkinter as tk
 from pathlib import Path
 from tkinter import messagebox, ttk
 
-from DisplayAplication import build_dashboard
-from collectorAplicaton import open_entry_form
+from programFiles.DisplayAplication import build_dashboard
+from programFiles.collectorAplicaton import open_entry_form
 
 
 APP_DIRECTORY = Path(__file__).resolve().parent
+PROGRAM_DIRECTORY = APP_DIRECTORY / "programFiles"
 
 
 def main():
@@ -34,7 +35,7 @@ def main():
 		if active_process is not None:
 			return
 
-		script_path = APP_DIRECTORY / script_name
+		script_path = PROGRAM_DIRECTORY / script_name
 		try:
 			active_process = subprocess.Popen(
 				[sys.executable, str(script_path)],
