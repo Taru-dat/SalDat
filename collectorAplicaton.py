@@ -61,6 +61,7 @@ info_entry = tk.Text(window, width=30, height=5)
 info_entry.pack()
 
 def submit_entry():
+    """Check the form and save the new entry to the database."""
     start_date = start_date_entry.get().strip()
     end_date = end_date_entry.get().strip() or start_date
     category = category_dropdown.get()
